@@ -1,4 +1,4 @@
-# Hospital Readmissions Analysis
+# Hospital Readmissions
 
 A readmission is when a patient leaves the hospital and has to come back within 30 days. Medicare cuts payments to hospitals with too many of them. I analyzed real Medicare data on 2,461 US hospitals ( from 2021-2024) using Python.
 
