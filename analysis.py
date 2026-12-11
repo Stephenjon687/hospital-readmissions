@@ -22,8 +22,7 @@ if not os.path.exists("data/hospitals.csv"):
 readmissions = pd.read_csv("data/readmissions.csv", dtype={"Facility ID": str})
 hospitals = pd.read_csv("data/hospitals.csv", dtype={"Facility ID": str})
 
-# print(readmissions.head())
-# print(readmissions.columns)
+
 
 #Filtering to only keep columns I actually need
 readmissions = readmissions[["Facility ID", "Facility Name", "State", "Measure Name", "Number of Discharges", "Excess Readmission Ratio", "Predicted Readmission Rate", "Expected Readmission Rate"]].copy()
@@ -47,10 +46,9 @@ readmissions["condition"] = readmissions["condition"].replace({
 })
 
 # extra readmissions = patients * (predicted - expected)
-# rates are percents so divide by 100
 readmissions["extra"] = readmissions["patients"] * (readmissions["predicted_rate"] - readmissions["expected_rate"]) / 100
 
-# ownership has 12 types, putting them in 3 groups
+# ownership has 12 types, which i put into 3 groups 
 hospitals = hospitals[["Facility ID", "Hospital Ownership"]].copy()
 hospitals.columns = ["id", "ownership"]
 groups = {
@@ -68,7 +66,7 @@ print("rows:", len(df))
 print("hospitals:", df["id"].nunique())
 
 
-# QUESTION 1 - which conditions have the most extra readmissions
+# QUESTION 1: which conditions have the most extra readmissions
 worse = df[df["extra"] > 0]
 conditions = worse.groupby("condition")["extra"].sum().sort_values()
 print()
@@ -82,7 +80,7 @@ plt.savefig("charts/1_conditions.png", bbox_inches="tight")
 plt.close()
 
 
-# QUESTION 2 - do for profit hospitals do worse
+# QUESTION 2: do for profit hospitals do worse
 df["worse_than_expected"] = df["ratio"] > 1
 owner = df.groupby("ownership")["worse_than_expected"].mean() * 100
 print()
@@ -97,7 +95,7 @@ plt.savefig("charts/2_ownership.png", bbox_inches="tight")
 plt.close()
 
 
-# QUESTION 3 - best and worst states
+# QUESTION 3: best and worst states
 states = df.groupby("state")["ratio"].mean().sort_values()
 print()
 print("best states")
@@ -107,14 +105,14 @@ print(states.tail(5).round(3))
 
 top_bottom = pd.concat([states.head(5), states.tail(5)])
 top_bottom.plot(kind="barh", title="Average readmission ratio: 5 best and 5 worst states")
-plt.axvline(1, color="black", linestyle="--")  # line at 1 = expected
+plt.axvline(1, color="black", linestyle="--")  
 plt.xlabel("Readmission ratio (above 1 = worse than expected)")
 plt.xlim(0.85, 1.05)
 plt.savefig("charts/3_states.png", bbox_inches="tight")
 plt.close()
 
 
-# which hospitals have the most extra readmissions
+# which hospitals have the most extra readmissions:
 top10 = df.groupby(["hospital", "state"])["extra"].sum().sort_values(ascending=False).head(10)
 print()
 print("top 10 hospitals")
